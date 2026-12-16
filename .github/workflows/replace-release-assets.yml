@@ -1,0 +1,23 @@
+name: replace-release-assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/replace-release-assets.yml'
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download
+        run: |
+          curl -fL --retry 3 -o CraftPilot.1.0.0.exe "https://aka.doubaocdn.com/s/wpu5QV2Tfj"
+          curl -fL --retry 3 -o CraftPilot.1.0.0.exe.sig "https://aka.doubaocdn.com/s/PY1GXdx5pr"
+          ls -l CraftPilot.1.0.0.exe CraftPilot.1.0.0.exe.sig
+          test "$(stat -c%s CraftPilot.1.0.0.exe)" = "81020480"
+          test "$(stat -c%s CraftPilot.1.0.0.exe.sig)" = "198"
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v1.0.0 CraftPilot.1.0.0.exe CraftPilot.1.0.0.exe.sig --clobber --repo "${{ github.repository }}"
