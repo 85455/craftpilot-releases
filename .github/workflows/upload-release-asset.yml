@@ -1,0 +1,22 @@
+name: upload-release-asset
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/upload-release-asset.yml'
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built exe
+        run: curl -fL --retry 3 -o CraftPilot.1.0.0.exe "https://aka.doubaocdn.com/s/rmaEJLjHFL"
+      - name: Verify size
+        run: |
+          ls -l CraftPilot.1.0.0.exe
+          test "$(stat -c%s CraftPilot.1.0.0.exe)" = "81024563"
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v1.0.0 CraftPilot.1.0.0.exe --clobber --repo "${{ github.repository }}"
